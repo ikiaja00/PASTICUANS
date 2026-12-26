@@ -223,6 +223,7 @@ export async function POST(req: Request) {
       const ledgerRes = await recordVerifiedEarning({
         userId: user.id,
         amount: totalRewardCredited,
+        messageCount: successfulCount,
         description: `Insentif ${successfulCount} Pesan Template Resmi (${templateName})${
           isDemo ? " [Mode Demo]" : ""
         }`,

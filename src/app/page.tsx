@@ -951,9 +951,7 @@ export default function DashboardPage() {
                         : "Kirim 2 Template Opt-In Terverifikasi"}
                     </p>
                     <p className="text-xs text-[#64748B]">
-                      Mode Demo Resmi • Insentif{" "}
-                      {formatRupiah(data.settings.earningPerMessageIdr * 2)}{" "}
-                      masuk ke ledger
+                      Per chat Rp 1.400 jika centang 2
                     </p>
                   </div>
                 </div>

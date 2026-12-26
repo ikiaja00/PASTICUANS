@@ -159,9 +159,7 @@ export default function ReferralPage() {
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#B7E4D7] text-xs font-bold text-[#059669]">
                   <Layers className="w-3.5 h-3.5" />
                   <span>
-                    {settings.multiTierReferralEnabled
-                      ? `Sistem Referral Bertingkat Aktif (Level 1: ${settings.commissionLevel1Percent}% • Level 2: ${settings.commissionLevel2Percent}%)`
-                      : `Komisi Referral Langsung ${settings.commissionLevel1Percent}%`}
+                    Komisi Referral Rp100 per chat
                   </span>
                 </div>
                 <h2 className="mt-2.5 text-lg sm:text-xl font-extrabold text-[#172033]">
@@ -397,9 +395,7 @@ export default function ReferralPage() {
                             Dari @{item.sourceUsername}
                           </span>
                           <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] text-[10px] font-bold">
-                            Level {item.tierLevel} ({item.commissionRatePercent}
-                            %)
-                          </span>
+                            Rp100 per chat</span>
                         </div>
                         <p className="text-xs text-[#64748B] mt-1 line-clamp-1">
                           {item.description}

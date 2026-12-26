@@ -54,6 +54,8 @@ const INDONESIAN_BANKS = [
   "Bank Jago",
   "Permata Bank",
   "BTN",
+  "DANA",
+  "GoPay",
 ];
 
 function StatusBadge({ status }: { status: WithdrawalItem["status"] }) {

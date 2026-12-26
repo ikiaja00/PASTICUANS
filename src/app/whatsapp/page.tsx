@@ -411,43 +411,21 @@ export default function WhatsAppPage() {
       }
     >
       <div className="space-y-5">
-        {/* DEMO MODE / OFFICIAL API STATUS BANNER */}
-        <div className="rounded-2xl bg-white border border-[#B7E4D7] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-bold text-[#172033]">
-                  Integrasi Resmi WhatsApp Business Platform
-                </span>
-                {apiConfig.mode === "demo" ? (
-                  <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold">
-                    MODE DEMO AKTIF (API Eksternal Belum Dikonfigurasi)
-                  </span>
-                ) : (
-                  <span className="px-2 py-0.5 rounded-full bg-[#ECFDF5] border border-[#B7E4D7] text-[#059669] text-[10px] font-bold">
-                    CLOUD API RESMI AKTIF
-                  </span>
-                )}
-              </div>
-              <p className="text-[11px] text-[#64748B]">
-                Batas harian: {apiConfig.maxDailyBlastPerAccount} pesan opt-in /
-                akun • Insentif:{" "}
-                {formatRupiah(apiConfig.earningPerMessageIdr)} / pesan valid
-              </p>
-            </div>
+        {/* TARIF PER CHAT */}
+        <div className="rounded-2xl bg-white border border-[#B7E4D7] px-4 py-3 flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
+            <ShieldCheck className="w-4 h-4" />
           </div>
-
-          <button
-            type="button"
-            onClick={() => setBlastModalOpen(true)}
-            className="sm:hidden w-full inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ECFDF5] text-[#059669] border border-[#B7E4D7] text-xs font-semibold"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>Kirim Pesan Template Opt-In</span>
-          </button>
+          <div>
+            <p className="text-sm font-bold text-[#172033]">
+              Per chat Rp 1.400 jika centang 2
+            </p>
+            {apiConfig.mode === "demo" && (
+              <p className="text-[11px] text-amber-700">
+                Pengiriman belum aktif, saldo belum bertambah.
+              </p>
+            )}
+          </div>
         </div>
 
         {/* WARNING CARD: PERINGATAN PENTING */}

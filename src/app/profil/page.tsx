@@ -32,6 +32,8 @@ const BANK_OPTIONS = [
   "Bank Jago",
   "Permata Bank",
   "BTN",
+  "DANA",
+  "GoPay",
 ];
 
 export default function ProfilPage() {

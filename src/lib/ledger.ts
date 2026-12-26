@@ -63,6 +63,7 @@ export async function recordVerifiedEarning(params: {
   referenceType?: string;
   referenceId?: string;
   triggerReferralCommission?: boolean;
+  messageCount?: number;
 }) {
   const { userId, amount, description, referenceType, referenceId } = params;
   if (!Number.isInteger(amount) || amount <= 0) {
@@ -144,19 +145,9 @@ export async function recordVerifiedEarning(params: {
         .orderBy(asc(referrals.tierLevel));
 
       for (const ref of activeReferrals) {
-        if (ref.tierLevel === 2 && !settings.multiTierReferralEnabled) {
-          continue;
-        }
-        const ratePercent =
-          ref.tierLevel === 1
-            ? settings.commissionLevel1Percent
-            : ref.tierLevel === 2
-            ? settings.commissionLevel2Percent
-            : 0;
-
-        if (ratePercent <= 0) continue;
-
-        const commissionAmount = Math.floor((amount * ratePercent) / 100);
+        // Komisi tetap Rp100 per chat, hanya untuk undangan langsung
+        if (ref.tierLevel !== 1) continue;
+        const commissionAmount = 100 * (params.messageCount ?? 0);
         if (commissionAmount <= 0) continue;
 
         // Ensure referrer wallet exists
@@ -207,7 +198,7 @@ export async function recordVerifiedEarning(params: {
           balanceAfter: refAfter,
           referenceType: "wallet_transaction",
           referenceId: createdTx.id,
-          description: `Komisi Referral Level ${ref.tierLevel} (${ratePercent}%) dari aktivitas terverifikasi`,
+          description: `Komisi Referral Level ${ref.tierLevel} (Rp100 per chat)`,
           status: "completed",
         });
 
@@ -217,10 +208,10 @@ export async function recordVerifiedEarning(params: {
           sourceUserId: userId,
           sourceTransactionId: createdTx.id,
           tierLevel: ref.tierLevel,
-          commissionRatePercent: ratePercent,
+          commissionRatePercent: 0,
           baseTransactionAmount: amount,
           commissionAmount,
-          description: `Komisi Level ${ref.tierLevel} (${ratePercent}%) atas transaksi ${description}`,
+          description: `Komisi Level ${ref.tierLevel} (Rp100 per chat) atas transaksi ${description}`,
           status: "paid",
         });
 
