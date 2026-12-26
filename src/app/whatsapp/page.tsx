@@ -389,19 +389,6 @@ export default function WhatsAppPage() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={() => {
-              if (allActiveAccounts.length > 0 && !selectedBlastAccountId) {
-                setSelectedBlastAccountId(allActiveAccounts[0].id);
-              }
-              setBlastModalOpen(true);
-            }}
-            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-[#B7E4D7] text-xs font-semibold transition-all active:scale-[0.98]"
-          >
-            <Send className="w-3.5 h-3.5" />
-            <span>Kirim Template Opt-In</span>
-          </button>
-          <button
-            type="button"
             onClick={() => setAddModalOpen(true)}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#059669] hover:bg-[#047857] text-white text-xs font-semibold shadow-xs transition-all active:scale-[0.98]"
           >
@@ -643,9 +630,13 @@ export default function WhatsAppPage() {
                               ? "Menunggu Persetujuan"
                               : "Offline"}
                           </span>
-                          {acc.connectionMode === "demo" && (
+                          {acc.phoneNumberId ? (
+                            <span className="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#059669] text-[10px] font-semibold">
+                              Terverifikasi Resmi
+                            </span>
+                          ) : (
                             <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#64748B] text-[10px] font-semibold">
-                              Demo API
+                              Menunggu Verifikasi Admin
                             </span>
                           )}
                         </div>
@@ -823,20 +814,6 @@ export default function WhatsAppPage() {
                 />
               </div>
 
-
-              <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#ECFDF5]/60 border border-[#B7E4D7] cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={policyAccepted}
-                  onChange={(e) => setPolicyAccepted(e.target.checked)}
-                  className="mt-0.5 accent-[#059669]"
-                />
-                <span className="text-xs text-[#172033] leading-relaxed">
-                  Saya menyetujui aturan WhatsApp Business Platform dan hanya
-                  mengirimkan pesan kepada penerima opt-in.
-                </span>
-              </label>
-
               <div className="pt-2 flex items-center justify-end gap-2">
                 <button
                   type="button"
@@ -890,9 +867,9 @@ export default function WhatsAppPage() {
               <div className="p-3 rounded-xl bg-[#F8FCFA] border border-[#D1FAE5]">
                 <span className="text-[#64748B]">Mode Integrasi</span>
                 <p className="font-bold text-[#172033] mt-0.5">
-                  {detailAccount.connectionMode === "demo"
-                    ? "Mode Demo Resmi"
-                    : "Cloud API Resmi"}
+                  {detailAccount.phoneNumberId
+                    ? "Cloud API Resmi"
+                    : "Menunggu Verifikasi Admin"}
                 </p>
               </div>
               <div className="p-3 rounded-xl bg-[#F8FCFA] border border-[#D1FAE5]">
