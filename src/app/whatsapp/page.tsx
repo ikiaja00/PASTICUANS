@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   Plus,
   AlertTriangle,
+  Ban,
   Smartphone,
   Wifi,
   WifiOff,
@@ -450,37 +451,23 @@ export default function WhatsAppPage() {
         </div>
 
         {/* WARNING CARD: PERINGATAN PENTING */}
-        <section className="rounded-2xl bg-amber-50/90 border border-amber-200 p-4 sm:p-5">
-          <div className="flex items-start gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
-              <AlertTriangle className="w-5 h-5" />
+        <section className="rounded-2xl bg-red-50 border border-red-100 border-l-4 border-l-red-600 p-4 sm:p-5 shadow-sm">
+          <div className="flex items-start gap-4">
+            <div className="w-12 h-12 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0">
+              <AlertTriangle className="w-6 h-6" />
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="text-sm font-extrabold text-amber-900 tracking-wide">
+              <h2 className="inline-block px-2 py-1 rounded bg-red-600 text-white text-xs font-extrabold">
                 PERINGATAN PENTING
               </h2>
-              <ul className="mt-1.5 space-y-1 text-xs text-amber-800 leading-relaxed list-disc pl-4">
-                <li>
-                  Wajib menggunakan akun sesuai kebijakan resmi{" "}
-                  <strong>WhatsApp Business Platform</strong>. Dilarang keras
-                  mengirimkan spam, penipuan, atau konten terlarang.
-                </li>
-                <li>
-                  Pengiriman pesan hanya diperbolehkan kepada penerima yang
-                  telah memberikan{" "}
-                  <strong>persetujuan eksplisit (opt-in)</strong> menggunakan
-                  template resmi dan batas kuota pengiriman harian.
-                </li>
-                <li>
-                  Platform ini{" "}
-                  <strong>
-                    tidak menyediakan fitur penghapusan pesan terkirim atau
-                    manipulasi timer pesan
-                  </strong>{" "}
-                  demi kepatuhan penuh terhadap standar keamanan & privasi
-                  WhatsApp.
-                </li>
-              </ul>
+              <p className="mt-2 text-sm text-slate-700 leading-loose">
+                Dilarang <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-700 font-bold">menghapus pesan</span> yang sudah
+                terkirim atau menggunakan <span className="px-2 py-0.5 rounded-md bg-red-100 text-red-700 font-bold">timer</span>.
+              </p>
+              <p className="mt-2 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-red-600 text-white text-xs font-extrabold">
+                <Ban className="w-4 h-4" />
+                PEMBLOKIRAN AKUN PERMANEN
+              </p>
             </div>
           </div>
         </section>
