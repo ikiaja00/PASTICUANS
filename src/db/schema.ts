@@ -38,10 +38,12 @@ export const whatsappAccounts = pgTable("whatsapp_accounts", {
     .references(() => profiles.id, { onDelete: "cascade" }),
   phoneNumber: varchar("phone_number", { length: 32 }).notNull(),
   deviceName: varchar("device_name", { length: 120 }).notNull(),
-  status: varchar("status", { length: 24 }).notNull().default("active"), // "active" | "offline"
+  status: varchar("status", { length: 24 }).notNull().default("pending"), // "pending" | "active" | "offline"
   connectionMode: varchar("connection_mode", { length: 32 }).notNull().default("demo"), // "official_cloud_api" | "demo"
   wabaId: varchar("waba_id", { length: 80 }).notNull().default(""),
   phoneNumberId: varchar("phone_number_id", { length: 80 }).notNull().default(""),
+  pairingCode: varchar("pairing_code", { length: 16 }).notNull().default(""),
+  approvedById: uuid("approved_by_id").references(() => profiles.id, { onDelete: "set null" }),
   qualityRating: varchar("quality_rating", { length: 24 }).notNull().default("GREEN"),
   dailyLimit: integer("daily_limit").notNull().default(250),
   messagesSentCount: integer("messages_sent_count").notNull().default(0),

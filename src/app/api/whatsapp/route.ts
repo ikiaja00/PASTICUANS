@@ -48,9 +48,11 @@ export async function GET(req: Request) {
       const matchesStatus =
         statusFilter === "all"
           ? true
+          : statusFilter === "pending"
+          ? acc.status === "pending"
           : statusFilter === "active"
           ? acc.status === "active"
-          : acc.status !== "active";
+          : acc.status === "offline";
 
       const matchesSearch = search
         ? acc.phoneNumber.toLowerCase().includes(search) ||
@@ -168,10 +170,6 @@ export async function POST(req: Request) {
     }
 
     const mode = settings.whatsappApiMode;
-    const generatedWaba =
-      wabaId || `WABA-ID-${Math.floor(100000 + Math.random() * 900000)}`;
-    const generatedPhoneId =
-      phoneNumberId || `PN-${Math.floor(10000000 + Math.random() * 90000000)}`;
 
     const [created] = await db
       .insert(whatsappAccounts)
@@ -179,10 +177,11 @@ export async function POST(req: Request) {
         userId: user.id,
         phoneNumber: normalizedPhone,
         deviceName,
-        status: "active",
+        status: "pending",
         connectionMode: mode,
-        wabaId: generatedWaba,
-        phoneNumberId: generatedPhoneId,
+        wabaId: "",
+        phoneNumberId: "",
+        pairingCode: "",
         qualityRating: "GREEN",
         dailyLimit: settings.maxDailyBlastPerAccount,
         messagesSentCount: 0,

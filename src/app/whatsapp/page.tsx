@@ -36,9 +36,10 @@ interface WhatsAppAccountItem {
   id: string;
   phoneNumber: string;
   deviceName: string;
-  status: "active" | "offline";
+  status: "active" | "offline" | "pending";
   connectionMode: string;
   wabaId: string;
+  pairingCode: string;
   phoneNumberId: string;
   qualityRating: string;
   dailyLimit: number;
@@ -82,7 +83,7 @@ export default function WhatsAppPage() {
   // Search, Filter & Pagination state
   const [searchInput, setSearchInput] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "offline">(
+  const [statusFilter, setStatusFilter] = useState<"all" | "active" | "pending" | "offline">(
     "all"
   );
   const [page, setPage] = useState(1);
@@ -216,8 +217,8 @@ export default function WhatsAppPage() {
       setNewWabaId("");
       showToast({
         type: "success",
-        title: "WhatsApp Berhasil Terhubung!",
-        description: `Perangkat ${json.account.deviceName} (${json.account.phoneNumber}) telah aktif.`,
+        title: "Permintaan Pairing Terkirim",
+        description: `Menunggu admin menerbitkan kode pairing untuk ${json.account.phoneNumber}.`,
       });
       fetchWhatsApp();
     } catch {
@@ -533,6 +534,7 @@ export default function WhatsAppPage() {
                   [
                     { key: "all", label: "Semua" },
                     { key: "active", label: "Aktif" },
+                    { key: "pending", label: "Menunggu" },
                     { key: "offline", label: "Offline" },
                   ] as const
                 ).map((tab) => (
@@ -591,6 +593,7 @@ export default function WhatsAppPage() {
             <div className="mt-4 space-y-3">
               {accounts.map((acc) => {
                 const isActive = acc.status === "active";
+                const isPending = acc.status === "pending";
                 const totalMsg =
                   (acc.messagesSentCount || 0) +
                   (acc.messagesReceivedCount || 0);
@@ -604,6 +607,8 @@ export default function WhatsAppPage() {
                         className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 border ${
                           isActive
                             ? "bg-[#ECFDF5] border-[#B7E4D7] text-[#059669]"
+                            : isPending
+                            ? "bg-amber-50 border-amber-200 text-amber-600"
                             : "bg-slate-100 border-slate-200 text-[#64748B]"
                         }`}
                       >
@@ -618,15 +623,25 @@ export default function WhatsAppPage() {
                             className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold ${
                               isActive
                                 ? "bg-[#ECFDF5] text-[#059669] border border-[#B7E4D7]"
+                                : isPending
+                                ? "bg-amber-50 text-amber-700 border border-amber-200"
                                 : "bg-rose-50 text-rose-600 border border-rose-200"
                             }`}
                           >
                             <span
                               className={`w-1.5 h-1.5 rounded-full ${
-                                isActive ? "bg-[#10B981]" : "bg-rose-500"
+                                isActive
+                                  ? "bg-[#10B981]"
+                                  : isPending
+                                  ? "bg-amber-500"
+                                  : "bg-rose-500"
                               }`}
                             />
-                            {isActive ? "Aktif" : "Offline"}
+                            {isActive
+                              ? "Aktif"
+                              : isPending
+                              ? "Menunggu Persetujuan"
+                              : "Offline"}
                           </span>
                           {acc.connectionMode === "demo" && (
                             <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#64748B] text-[10px] font-semibold">
@@ -638,6 +653,19 @@ export default function WhatsAppPage() {
                           {acc.deviceName} • Terhubung{" "}
                           {formatDateId(acc.connectedAt)}
                         </p>
+                        {isPending && (
+                          <p className="mt-1.5 text-xs">
+                            {acc.pairingCode ? (
+                              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 font-bold tracking-widest">
+                                Kode Pairing: {acc.pairingCode}
+                              </span>
+                            ) : (
+                              <span className="text-[#64748B]">
+                                Menunggu admin menerbitkan kode pairing...
+                              </span>
+                            )}
+                          </p>
+                        )}
                       </div>
                     </div>
 
@@ -734,7 +762,7 @@ export default function WhatsAppPage() {
           <div className="w-full max-w-md bg-white rounded-2xl border border-[#B7E4D7] shadow-xl p-6 animate-page-enter">
             <div className="flex items-center justify-between">
               <h3 className="text-lg font-extrabold text-[#172033]">
-                Tambah Akun WhatsApp
+                Tambah WhatsApp
               </h3>
               <button
                 type="button"
@@ -745,12 +773,28 @@ export default function WhatsAppPage() {
               </button>
             </div>
             <p className="mt-1 text-xs text-[#64748B]">
-              Hubungkan perangkat WhatsApp Business Anda. Apabila token Cloud
-              API belum disetel di server, akun akan berjalan pada Mode Demo
-              resmi.
+              Kirim permintaan pairing. Admin akan menerbitkan kode pairing,
+              lalu menyetujui perangkat Anda setelah berhasil.
             </p>
 
             <form onSubmit={handleAddAccount} className="mt-4 space-y-3.5">
+              <div>
+                <label className="block text-xs font-bold text-[#172033] mb-1">
+                  Pilih Metode Koneksi
+                </label>
+                <div className="p-3 rounded-xl border-2 border-[#059669] bg-[#ECFDF5] flex items-start gap-2.5">
+                  <span className="mt-0.5 w-4 h-4 rounded-full border-2 border-[#059669] bg-[#059669] shrink-0" />
+                  <div>
+                    <p className="text-sm font-bold text-[#172033]">
+                      Pairing Code
+                    </p>
+                    <p className="text-xs text-[#64748B]">
+                      Kode pairing akan diberikan oleh admin setelah permintaan
+                      ini dikirim.
+                    </p>
+                  </div>
+                </div>
+              </div>
               <div>
                 <label className="block text-xs font-bold text-[#172033] mb-1">
                   Nomor WhatsApp
@@ -779,19 +823,6 @@ export default function WhatsAppPage() {
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-[#172033] mb-1">
-                  ID WABA Resmi{" "}
-                  <span className="font-normal text-[#64748B]">(Opsional)</span>
-                </label>
-                <input
-                  type="text"
-                  value={newWabaId}
-                  onChange={(e) => setNewWabaId(e.target.value)}
-                  placeholder="Otomatis dibuat pada Mode Demo jika kosong"
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#F8FCFA] border border-[#D1FAE5] text-sm text-[#172033] focus:outline-none focus:border-[#059669]"
-                />
-              </div>
 
               <label className="flex items-start gap-2.5 p-3 rounded-xl bg-[#ECFDF5]/60 border border-[#B7E4D7] cursor-pointer">
                 <input
@@ -819,7 +850,7 @@ export default function WhatsAppPage() {
                   disabled={submittingAdd}
                   className="px-4 py-2.5 rounded-xl text-xs font-bold text-white bg-[#059669] hover:bg-[#047857] disabled:opacity-60"
                 >
-                  {submittingAdd ? "Menghubungkan..." : "Simpan & Hubungkan"}
+                  {submittingAdd ? "Mengirim..." : "Kirim Permintaan Pairing"}
                 </button>
               </div>
             </form>

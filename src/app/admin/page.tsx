@@ -63,6 +63,7 @@ interface AdminOverviewData {
     connectionMode: string;
     messagesSentCount: number;
     connectedAt: string;
+    pairingCode: string;
   }>;
   withdrawals: Array<{
     id: string;
@@ -306,6 +307,39 @@ export default function AdminPage() {
       });
       loadAdminOverview();
     }
+  };
+
+  const [pairingInputs, setPairingInputs] = useState<Record<string, string>>({});
+
+  const handlePairingAction = async (
+    waId: string,
+    action: "set_code" | "approve" | "reject",
+    pairingCode?: string
+  ) => {
+    const res = await fetch(`/api/admin/whatsapp/${waId}/pairing`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action, pairingCode }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      showToast({
+        type: "error",
+        title: "Gagal Memproses Pairing",
+        description: json.error || "Terjadi kesalahan.",
+      });
+      return;
+    }
+    showToast({
+      type: "success",
+      title:
+        action === "set_code"
+          ? "Kode Pairing Diterbitkan"
+          : action === "approve"
+          ? "Perangkat Disetujui"
+          : "Permintaan Ditolak",
+    });
+    loadAdminOverview();
   };
 
   const handleAdminDeleteWhatsapp = async (waId: string) => {
@@ -714,12 +748,96 @@ export default function AdminPage() {
 
               {/* TAB: MANAJEMEN WHATSAPP */}
               {activeTab === "whatsapp" && (
-                <div>
+                <div className="space-y-6">
+                  {data.whatsappAccounts.filter((wa) => wa.status === "pending").length > 0 && (
+                    <div>
+                      <h3 className="text-base font-extrabold text-[#172033] mb-4">
+                        Permintaan Pairing Menunggu
+                      </h3>
+                      <div className="space-y-3">
+                        {data.whatsappAccounts
+                          .filter((wa) => wa.status === "pending")
+                          .map((wa) => (
+                            <div
+                              key={wa.id}
+                              className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3"
+                            >
+                              <div>
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-sm font-extrabold text-[#172033]">
+                                    {wa.phoneNumber}
+                                  </span>
+                                  <span className="text-xs font-bold text-[#059669]">
+                                    @{wa.ownerUsername}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-[#64748B] mt-0.5">
+                                  {wa.deviceName}
+                                  {wa.pairingCode && (
+                                    <>
+                                      {" "}• Kode terbit:{" "}
+                                      <strong className="text-amber-700 tracking-widest">
+                                        {wa.pairingCode}
+                                      </strong>
+                                    </>
+                                  )}
+                                </p>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-2">
+                                <input
+                                  type="text"
+                                  value={pairingInputs[wa.id] ?? ""}
+                                  onChange={(e) =>
+                                    setPairingInputs((p) => ({
+                                      ...p,
+                                      [wa.id]: e.target.value.toUpperCase(),
+                                    }))
+                                  }
+                                  placeholder="Kode pairing (4-16 karakter)"
+                                  className="px-3 py-2 rounded-xl border border-amber-300 text-xs font-bold tracking-widest w-48"
+                                />
+                                <button
+                                  type="button"
+                                  onClick={() =>
+                                    handlePairingAction(
+                                      wa.id,
+                                      "set_code",
+                                      pairingInputs[wa.id]
+                                    )
+                                  }
+                                  className="px-3 py-2 rounded-xl bg-white border border-amber-300 text-amber-700 text-xs font-bold hover:bg-amber-100"
+                                >
+                                  Terbitkan Kode
+                                </button>
+                                <button
+                                  type="button"
+                                  disabled={!wa.pairingCode}
+                                  onClick={() => handlePairingAction(wa.id, "approve")}
+                                  className="px-3 py-2 rounded-xl bg-[#059669] text-white text-xs font-bold disabled:opacity-50"
+                                >
+                                  Setujui
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handlePairingAction(wa.id, "reject")}
+                                  className="px-3 py-2 rounded-xl bg-white border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50"
+                                >
+                                  Tolak
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  )}
+
                   <h3 className="text-base font-extrabold text-[#172033] mb-4">
                     Manajemen Akun WhatsApp Lintas Pengguna
                   </h3>
                   <div className="space-y-3">
-                    {data.whatsappAccounts.map((wa) => (
+                    {data.whatsappAccounts
+                      .filter((wa) => wa.status !== "pending")
+                      .map((wa) => (
                       <div
                         key={wa.id}
                         className="p-4 rounded-2xl bg-[#F8FCFA] border border-[#D1FAE5] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
