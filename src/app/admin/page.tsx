@@ -224,6 +224,41 @@ export default function AdminPage() {
     }
   };
 
+  const [editBalance, setEditBalance] = useState<{
+    id: string;
+    value: string;
+    note: string;
+  } | null>(null);
+  const [savingBalance, setSavingBalance] = useState(false);
+
+  const handleSaveBalance = async () => {
+    if (!editBalance) return;
+    setSavingBalance(true);
+    try {
+      const res = await fetch(`/api/admin/users/${editBalance.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          balance: editBalance.value === "" ? null : Number(editBalance.value),
+          note: editBalance.note,
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error);
+      showToast({ type: "success", title: "Saldo Diperbarui" });
+      setEditBalance(null);
+      await loadAdminOverview();
+    } catch (err) {
+      showToast({
+        type: "error",
+        title: "Gagal Mengubah Saldo",
+        description: err instanceof Error ? err.message : "Terjadi kesalahan.",
+      });
+    } finally {
+      setSavingBalance(false);
+    }
+  };
+
   const handleToggleUserStatus = async (userId: string, currentStatus: string) => {
     const nextStatus = currentStatus === "active" ? "suspended" : "active";
     try {
@@ -571,7 +606,7 @@ export default function AdminPage() {
                     {data.users.map((u) => (
                       <div
                         key={u.id}
-                        className="p-4 rounded-2xl bg-[#F8FCFA] border border-[#D1FAE5] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                        className="p-4 rounded-2xl bg-[#F8FCFA] border border-[#D1FAE5] flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-3"
                       >
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
@@ -598,6 +633,61 @@ export default function AdminPage() {
                             </strong>
                           </p>
                         </div>
+
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditBalance({
+                              id: u.id,
+                              value: String(u.availableBalance),
+                              note: "",
+                            })
+                          }
+                          className="px-3.5 py-2 rounded-xl text-xs font-bold border bg-white text-[#059669] border-[#B7E4D7] hover:bg-[#ECFDF5]"
+                        >
+                          Edit Saldo
+                        </button>
+
+                        {editBalance?.id === u.id && (
+                          <div className="w-full sm:basis-full space-y-2">
+                            <input
+                              type="number"
+                              min={0}
+                              value={editBalance.value}
+                              onChange={(e) =>
+                                setEditBalance({ ...editBalance, value: e.target.value })
+                              }
+                              placeholder="Saldo baru (Rp)"
+                              className="w-full px-3 py-2 rounded-xl border border-[#D1FAE5] text-sm"
+                            />
+                            <input
+                              type="text"
+                              value={editBalance.note}
+                              onChange={(e) =>
+                                setEditBalance({ ...editBalance, note: e.target.value })
+                              }
+                              placeholder="Alasan perubahan (wajib)"
+                              className="w-full px-3 py-2 rounded-xl border border-[#D1FAE5] text-sm"
+                            />
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                disabled={savingBalance}
+                                onClick={handleSaveBalance}
+                                className="px-3.5 py-2 rounded-xl bg-[#059669] text-white text-xs font-bold disabled:opacity-60"
+                              >
+                                {savingBalance ? "Menyimpan..." : "Simpan"}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setEditBalance(null)}
+                                className="px-3.5 py-2 rounded-xl border text-xs font-bold"
+                              >
+                                Batal
+                              </button>
+                            </div>
+                          </div>
+                        )}
 
                         {u.role !== "admin" && (
                           <button
